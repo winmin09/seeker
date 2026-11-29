@@ -268,7 +268,9 @@ function addDoor(L,x,z,{locked=false,open=false}={}){const m=new Mesh();m.box(0,
  const d={x,z,locked,open,a:open?1.65:0,m,f};L.doors[x+','+z]=d;
  d.it=addInter(L,x+.5,z+.5,1,()=>d.locked?'잠긴 문':'문 열기',()=>{if(d.locked){Snd.bad();say(d.lockMsg||'잠겨 있다.')}else openDoor(d)},()=>!d.open);return d}
 function openDoor(d){if(d.open)return;d.open=true;Snd.creak()}
-function shutDoor(d){d.open=false;d.a=0;Snd.slam()}
+function shutDoor(d){d.open=false;d.a=0;Snd.slam();
+ /* 문이 닫힐 때 플레이어가 문 칸에 겹쳐 있으면 밖으로 밀어낸다 (끼임 방지) */
+ if(P.x+P.r>d.x&&P.x-P.r<d.x+1&&P.z+P.r>d.z&&P.z-P.r<d.z+1){P.z=(P.z<d.z+.5)?d.z-P.r-.02:d.z+1+P.r+.02}}
 /* wall decal: face = direction the picture faces */
 function decal(L,tex,x,y,z,w,h,face,{visible=true,emis=0}={}){const m=new Mesh(),e=.012;const[fx,fz]={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]}[face];const rx=fz,rz=-fx;x+=fx*e;z+=fz*e;
  m.quad([x-rx*w/2,y+h/2,z-rz*w/2],[x+rx*w/2,y+h/2,z+rz*w/2],[x+rx*w/2,y-h/2,z+rz*w/2],[x-rx*w/2,y-h/2,z-rz*w/2],[fx,0,fz]);m.upload();const d={m,tex,visible,emis};L.decals.push(d);return d}
@@ -474,7 +476,7 @@ function finishHide(){const h=G.hide,back=h.back;resetHide();G.flags.hidDone=1;e
 
 /* --- 1F ambient scripting --- */
 function updateF1(dt){const L=G.F1,F=G.flags,g=L.ghost;
- if(!F.slam&&P.z<6.9){F.slam=1;shutDoor(L.D.entrance);L.D.entrance.locked=true;L.D.entrance.lockMsg='문이 꿈쩍도 하지 않는다.';FX.shake=.4;say('문이…!',2);
+ if(!F.slam&&P.z<6.5){F.slam=1;shutDoor(L.D.entrance);L.D.entrance.locked=true;L.D.entrance.lockMsg='문이 꿈쩍도 하지 않는다.';FX.shake=.4;say('문이…!',2);
    after(2.2,()=>{FX.flick=1.6;g.x=18.6;g.z=6;g.tex=TX.stand;g.visible=true;Snd.whisper(.6,1.4);after(1.7,()=>{FX.dark=.35;after(.2,()=>{g.visible=false;Snd.giggle(.7)})});after(3.4,()=>{say('방금 복도 끝에… 누가 서 있었어.\n일단 방들을 살펴보자.',4.5);objective('1층의 방들을 조사하자')})})}
  if(!F.dormIn&&P.x>15&&P.z<3.9){F.dormIn=1;Snd.giggle(-.6);after(2,()=>{F.dollMove=1})}
  if(F.dollMove===1&&P.z<4&&P.x>15&&!seen(L,L.bedDoll.x,L.bedDoll.z,.85)){F.dollMove=2;L.bedDoll.x=17.0;L.bedDoll.z=3.55;L.bedDoll.y=0;Snd.step(.1,-.3);Snd.step(.1,-.3,.2)}
