@@ -281,7 +281,11 @@ function decal(L,tex,x,y,z,w,h,face,{visible=true,emis=0}={}){const m=new Mesh()
  m.quad([x-rx*w/2,y+h/2,z-rz*w/2],[x+rx*w/2,y+h/2,z+rz*w/2],[x+rx*w/2,y-h/2,z+rz*w/2],[x-rx*w/2,y-h/2,z-rz*w/2],[fx,0,fz]);m.upload();const d={m,tex,visible,emis};L.decals.push(d);return d}
 function sprite(L,tex,x,z,w,h,{y=0,visible=true,mode=0,emis=0,flip=false,alpha=1}={}){const s={tex,x,z,y,w,h,visible,mode,emis,flip,alpha};L.sprites.push(s);return s}
 function addInter(L,x,z,y,label,fn,enabled=()=>true,range=1.35){const o={x,z,y,label,fn,enabled,range};L.inter.push(o);return o}
-function ghostSprite(L){return sprite(L,TX.stand,0,0,.80,1.68,{visible:false,mode:1,y:-.02})}
+function ghostSprite(L){
+ /* volumetric apparition: layered planes keep the existing art direction but give her
+    a readable silhouette from oblique angles instead of a single flat billboard. */
+ return sprite(L,TX.stand,0,0,.86,1.74,{visible:false,mode:1,y:-.02,volume:true,alpha:1});
+}
 /* ---------- collision & sight ---------- */
 function blocked(L,x,z,r){for(let cz=Math.floor(z-r);cz<=Math.floor(z+r);cz++)for(let cx=Math.floor(x-r);cx<=Math.floor(x+r);cx++)if(solidCell(L,cx,cz)){const nx=clamp(x,cx,cx+1),nz=clamp(z,cz,cz+1);if((x-nx)**2+(z-nz)**2<r*r)return true}
  for(const c of L.cols){if(c.off)continue;if(c.kind==='jump'&&P.air>.08)continue;if(c.kind==='duck'&&P.duck>.7)continue;const nx=clamp(x,c.x0,c.x1),nz=clamp(z,c.z0,c.z1);if((x-nx)**2+(z-nz)**2<r*r)return true}return false}
@@ -794,6 +798,26 @@ function render(){resize();const L=G.lv;if(!L)return;gl.viewport(0,0,glc.width,g
  const list=L.sprites.filter(s=>s.visible).sort((a,b)=>distP(b.x,b.z)-distP(a.x,a.z));
  for(const s of list){let rx=Math.cos(P.yaw),rz=Math.sin(P.yaw);const dx=s.x-P.x,dz=s.z-P.z,l=Math.hypot(dx,dz);if(l>.05){rx=-dz/l;rz=dx/l}
   if(s.mode===1&&!s.flip){dyn.d=[];dyn.n=0;const q=.42;dyn.quad([s.x-q,.006,s.z-q*.6],[s.x+q,.006,s.z-q*.6],[s.x+q,.006,s.z+q*.6],[s.x-q,.006,s.z+q*.6],[0,1,0]);dyn.upload(true);gl.uniform1f(U.sprite,0);gl.uniform1f(U.emis,0);gl.uniform1f(U.alpha,s.alpha);gl.bindTexture(gl.TEXTURE_2D,TX.shadow);dyn.draw()}
+  if(s.volume){
+   /* Three intersecting ghost planes plus a subtle animated offset create a low-cost
+      volumetric body: the face remains readable head-on, while the side planes expose
+      depth during turns and movement. */
+   const sway=Math.sin(G.t*4.8+s.x*.7)*.035, bob=Math.sin(G.t*3.2)*.018;
+   const planes=[
+    [rx,rz,1,.00],
+    [Math.cos(P.yaw+Math.PI/2),Math.sin(P.yaw+Math.PI/2),.58,.012],
+    [Math.cos(P.yaw-Math.PI/2),Math.sin(P.yaw-Math.PI/2),.42,-.012],
+    [Math.cos(P.yaw+.32),Math.sin(P.yaw+.32),.24,.026]
+   ];
+   for(const [prx,prz,pa,off] of planes){
+    const hw=s.w*(.5+(1-pa)*.08),y0=s.y+bob,y1=s.y+s.h+bob;
+    const px=s.x+Math.sin(P.yaw)*off+sway*(1-pa),pz=s.z-Math.cos(P.yaw)*off;
+    const a=[px-prx*hw,y1,pz-prz*hw],b=[px+prx*hw,y1,pz+prz*hw],c=[px+prx*hw,y0,pz+prz*hw],d=[px-prx*hw,y0,pz-prz*hw];
+    dyn.d=[];dyn.n=0;if(s.flip)dyn.quad(d,c,b,a,[0,1,0]);else dyn.quad(a,b,c,d,[0,1,0]);dyn.upload(true);
+    gl.uniform1f(U.sprite,1);gl.uniform1f(U.emis,Math.max(0,s.emis));gl.uniform1f(U.alpha,s.alpha*pa);gl.bindTexture(gl.TEXTURE_2D,s.tex);dyn.draw();
+   }
+   continue;
+  }
   dyn.d=[];dyn.n=0;const hw=s.w/2,y0=s.y,y1=s.y+s.h,a=[s.x-rx*hw,y1,s.z-rz*hw],b=[s.x+rx*hw,y1,s.z+rz*hw],c=[s.x+rx*hw,y0,s.z+rz*hw],d=[s.x-rx*hw,y0,s.z-rz*hw];
   if(s.flip)dyn.quad(d,c,b,a,[0,1,0]);else dyn.quad(a,b,c,d,[0,1,0]);dyn.upload(true);gl.uniform1f(U.sprite,s.mode===1?1:2);gl.uniform1f(U.emis,s.emis);gl.uniform1f(U.alpha,s.alpha);gl.bindTexture(gl.TEXTURE_2D,s.tex);dyn.draw()}
  gl.depthMask(true)}
