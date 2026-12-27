@@ -841,7 +841,15 @@ const ready=(async()=>{
  if(!gl){$('bStart').disabled=true;$('howto').textContent='이 브라우저에서는 3D 그래픽(WebGL)을 쓸 수 없습니다. 크롬이나 사파리 최신 버전으로 열어 주세요.';return}
  initGL();seed=1234;atlasTex=texture(makeAtlas());
  for(const k of['stand','run0','run1'])TX[k]=texture(IMG[k]);for(const k of['page','fuse','shadow'])TX[k]=texture(DEC[k]());
- buildF1();buildB1();buildChase();[G.F1,G.B1,G.CH].forEach(l=>{l.mesh.upload();l.wards.forEach(w=>w.mesh.upload())});G.lv=G.F1})();
+ buildF1();buildB1();buildChase();[G.F1,G.B1,G.CH].forEach(l=>{l.mesh.upload();l.wards.forEach(w=>w.mesh.upload())});G.lv=G.F1;
+ /* direct art preview: open index.html?ghost=1 to inspect the apparition alone */
+ if(new URLSearchParams(location.search).has('ghost')){
+  G.mode='play';G.lv=G.CH;G.flags.chase=1;G.flags.door=1;$('title').hidden=true;$('hud').hidden=false;
+  P.x=22.5;P.z=5.4;P.yaw=0;P.pitch=0;P.light=true;FX.dark=0;FX.danger=0;
+  const g=G.CH.ghost;g.x=22.5;g.z=2.8;g.y=0;g.visible=true;g.tex=TX.stand;g.alpha=1;
+  $('howto').textContent='귀신 3D 미리보기 · 카메라를 돌려 입체 레이어를 확인하세요.';
+ }
+})();
 /* title: her face surfaces for a moment now and then */
 (function lurk(){setTimeout(()=>{if(G.mode!=='title')return;const f=$('tface');f.style.transition='opacity 2.5s';f.style.opacity=.38;setTimeout(()=>{f.style.transition='opacity .08s';f.style.opacity=0;lurk()},2900)},rnd(2500,5500))})();
 $('bStart').onclick=async()=>{CALM=$('optCalm').checked||CALM;Snd.init();await ready;if(!G.lv)return;$('title').hidden=true;Snd.amb(.07);
