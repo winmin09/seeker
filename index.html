@@ -272,8 +272,8 @@ function buildWalls(L){const m=L.mesh,[wt,ft,ct]=L.tiles;for(let z=0;z<L.h;z++)f
 function prop(L,x0,z0,x1,z1,y1,tile,{y0=0,solid=true,kind=null}={}){L.mesh.box(x0,y0,z0,x1,y1,z1,tile);if(solid)L.cols.push({x0,z0,x1,z1,kind})}
 /* Low-poly 3D prop: an old rotary telephone assembled from beveled-looking stepped parts.
    It stays in the engine's native mesh path so it works without an external model loader. */
-function telephone(L,x,z,baseY=.62){
- const m=L.mesh,black=T.black,wood=T.desk,oy=baseY-.72;
+function telephone(L,x,z){
+ const m=L.mesh,black=T.black,wood=T.desk;
  m.box(x-.38,.72,z-.25,x+.38,.80,z+.25,black);       // rubber feet / underside
  m.box(x-.34,.80,z-.22,x+.34,.92,z+.22,black);       // sloped base block
  m.box(x-.27,.92,z-.17,x+.27,1.03,z+.17,wood);      // worn top plate
@@ -283,8 +283,7 @@ function telephone(L,x,z,baseY=.62){
  m.box(x-.42,1.03,z-.15,x-.28,1.20,z+.15,black);    // handset earpiece
  m.box(x+.28,1.03,z-.15,x+.42,1.20,z+.15,black);
  m.box(x-.12,1.025,z-.13,x+.12,1.10,z+.13,black);   // rotary centre
- for(let i=1;i<m.d.length;i+=8)m.d[i]+=oy;
- const d=texture(DEC.phoneDial());const q=new Mesh();q.quad([x-.23,1.032+oy,z+.16],[x+.23,1.032+oy,z+.16],[x+.23,1.032+oy,z-.16],[x-.23,1.032+oy,z-.16],[0,1,0]);q.upload();L.decals.push({m:q,tex:d,visible:true,emis:.02});
+ const d=texture(DEC.phoneDial());const q=new Mesh();q.quad([x-.23,1.032,z+.16],[x+.23,1.032,z+.16],[x+.23,1.032,z-.16],[x-.23,1.032,z-.16],[0,1,0]);q.upload();L.decals.push({m:q,tex:d,visible:true,emis:.02});
 }
 function addDoor(L,x,z,{locked=false,open=false}={}){const m=new Mesh();m.box(0,0,-.05,1,H-.18,.05,T.door);m.upload();const f=new Mesh();f.box(x,H-.18,z+.42,x+1,H,z+.58,T.desk);f.upload();
  const d={x,z,locked,open,a:open?1.65:0,m,f};L.doors[x+','+z]=d;
@@ -387,7 +386,6 @@ function buildF1(){
  prop(L,4.7,10.4,5.9,10.9,.35,T.desk);prop(L,5.35,8.1,5.95,8.9,1.2,T.rust);
  /* office */
  prop(L,1.5,1.05,3.0,1.75,.62,T.desk);prop(L,2.0,1.15,2.3,1.4,.72,T.black,{y0:.62,solid:false});
- telephone(L,2.35,1.38,.62);
  addInter(L,2.7,1.75,.5,()=>'서랍 (번호 자물쇠)',drawerLock,()=>!G.flags.drawer);
  addInter(L,2.15,1.7,.7,()=>'전화 받기',answerPhone,()=>!!G.flags.ringing);
  decal(L,texture(DEC.memo()),1,.95,2.5,.34,.42,'e',{emis:.06});
@@ -576,6 +574,7 @@ function orderPuzzle(intro,items,ans,ok,bad){let q=[];
 function addInfirmary(L){const on=n=>()=>!!G.flags.hidDone&&!G.flags['bolt'+n];
  prop(L,18.7,12.3,19.6,13.9,.4,T.bed);
  prop(L,14.1,12.3,14.7,13.5,1.0,T.desk);
+ telephone(L,14.4,13.0);
  prop(L,16.0,14.35,18.0,14.9,.6,T.desk);
  prop(L,17.2,14.45,17.55,14.8,.75,T.black,{y0:.6,solid:false});
  sprite(L,TX.page,16.6,14.6,.28,.28,{y:.61,emis:.55});
