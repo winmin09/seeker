@@ -186,7 +186,6 @@ memo:()=>dec(256,320,g=>{g.fillStyle='#cdbf9e';g.fillRect(20,20,216,280);g.fillS
 drawing:()=>dec(384,288,g=>{g.fillStyle='#d6cbb0';g.fillRect(6,6,372,276);g.lineWidth=5;g.lineCap='round';const kid=(x,c,h)=>{g.strokeStyle=c;g.beginPath();g.arc(x,130,24,0,7);g.moveTo(x,154);g.lineTo(x,215);g.moveTo(x-28,175);g.lineTo(x+28,175);g.moveTo(x,215);g.lineTo(x-20,250);g.moveTo(x,215);g.lineTo(x+20,250);g.stroke();if(h){g.strokeStyle='#111';for(let i=0;i<18;i++){g.beginPath();g.moveTo(x-22+i*2.6,108);g.lineTo(x-34+i*4,170+sr()*30);g.stroke()}}};kid(95,'#1e3f8a');kid(270,'#a01810',true);g.fillStyle='#111';g.font="38px 'Nanum Pen Script',cursive";g.fillText('지훈이는 술래',40,60);g.fillText('윤하는 꼭꼭',215,88)}),
 mirror:(face)=>{const[c,g]=cv(256,320);const gr=g.createLinearGradient(0,0,256,320);gr.addColorStop(0,'#39464a');gr.addColorStop(.5,'#10171a');gr.addColorStop(1,'#273033');g.fillStyle=gr;g.fillRect(0,0,256,320);if(face){g.globalAlpha=.92;g.drawImage(face,8,10,240,300);g.globalAlpha=1}for(let i=0;i<3;i++)crack(g,190,70,26,'200,220,225');g.strokeStyle='#4a3a22';g.lineWidth=18;g.strokeRect(0,0,256,320);return c},
 frontdoor:()=>dec(512,512,g=>{g.fillStyle='#2b1a10';g.fillRect(0,0,512,512);g.strokeStyle='#0c0603';g.lineWidth=10;[ [20,20,226,470],[266,20,226,470]].forEach(r=>g.strokeRect(...r));g.strokeStyle='#8a8a86';g.lineWidth=13;g.setLineDash([24,7]);g.beginPath();g.moveTo(30,180);g.lineTo(480,330);g.moveTo(30,330);g.lineTo(480,180);g.stroke();g.setLineDash([]);g.fillStyle='#8c7435';g.fillRect(222,226,68,72)}),
-phoneDial:()=>dec(256,192,g=>{g.fillStyle='#161411';g.fillRect(0,0,256,192);g.fillStyle='#5f5a4d';g.fillRect(12,12,232,168);g.fillStyle='#b7aa8b';g.beginPath();g.arc(128,96,62,0,7);g.fill();g.fillStyle='#26231e';g.beginPath();g.arc(128,96,43,0,7);g.fill();for(let i=0;i<10;i++){const a=i/10*Math.PI*2;g.fillStyle='#d0c2a0';g.beginPath();g.arc(128+Math.sin(a)*51,96-Math.cos(a)*51,7,0,7);g.fill()}g.fillStyle='#241d16';g.beginPath();g.arc(128,96,13,0,7);g.fill();g.strokeStyle='#17140f';g.lineWidth=7;g.strokeRect(8,8,240,176);}),
 fusebox:()=>dec(256,320,g=>{g.fillStyle='#56594d';g.fillRect(0,0,256,320);g.strokeStyle='#1d1f18';g.lineWidth=12;g.strokeRect(6,6,244,308);g.fillStyle='#d8b018';g.fillRect(40,30,176,44);g.fillStyle='#111';g.font='bold 30px sans-serif';g.textAlign='center';g.fillText('⚡ 배전반',128,62);for(let i=0;i<5;i++){g.fillStyle='#111';g.fillRect(28+i*42,110,30,110);g.fillStyle='#666';g.fillRect(34+i*42,118+(i%2)*55,18,40)}for(let i=0;i<3;i++){g.fillStyle='#090909';g.fillRect(55+i*55,245,35,50)}}),
 fuse:()=>dec(128,128,g=>{blot(g,64,64,62,'255,190,80',.55);g.fillStyle='#d8d0b8';g.fillRect(48,36,32,56);g.fillStyle='#b08a30';g.fillRect(45,26,38,16);g.fillRect(45,86,38,16);g.fillStyle='#a23a10';g.fillRect(56,48,16,32)}),
 page:()=>dec(128,128,g=>{blot(g,64,64,60,'255,235,180',.45);g.save();g.translate(64,64);g.rotate(-.2);g.fillStyle='#e0d5b8';g.fillRect(-28,-36,56,72);g.fillStyle='#4a3a28';for(let y=-24;y<28;y+=10)g.fillRect(-18,y,36,3);g.restore()}),
@@ -270,21 +269,6 @@ function buildWalls(L){const m=L.mesh,[wt,ft,ct]=L.tiles;for(let z=0;z<L.h;z++)f
  if(isWall(L,x-1,z))m.quad([x,H,z+1],[x,H,z],[x,0,z],[x,0,z+1],[1,0,0],wt);
  if(isWall(L,x+1,z))m.quad([x+1,H,z],[x+1,H,z+1],[x+1,0,z+1],[x+1,0,z],[-1,0,0],wt)}}
 function prop(L,x0,z0,x1,z1,y1,tile,{y0=0,solid=true,kind=null}={}){L.mesh.box(x0,y0,z0,x1,y1,z1,tile);if(solid)L.cols.push({x0,z0,x1,z1,kind})}
-/* Low-poly 3D prop: an old rotary telephone assembled from beveled-looking stepped parts.
-   It stays in the engine's native mesh path so it works without an external model loader. */
-function telephone(L,x,z){
- const m=L.mesh,black=T.black,wood=T.desk;
- m.box(x-.38,.72,z-.25,x+.38,.80,z+.25,black);       // rubber feet / underside
- m.box(x-.34,.80,z-.22,x+.34,.92,z+.22,black);       // sloped base block
- m.box(x-.27,.92,z-.17,x+.27,1.03,z+.17,wood);      // worn top plate
- m.box(x-.35,1.01,z-.12,x-.21,1.12,z+.12,black);    // left cradle
- m.box(x+.21,1.01,z-.12,x+.35,1.12,z+.12,black);    // right cradle
- m.box(x-.34,1.07,z-.10,x+.34,1.17,z+.10,black);    // handset grip
- m.box(x-.42,1.03,z-.15,x-.28,1.20,z+.15,black);    // handset earpiece
- m.box(x+.28,1.03,z-.15,x+.42,1.20,z+.15,black);
- m.box(x-.12,1.025,z-.13,x+.12,1.10,z+.13,black);   // rotary centre
- const d=texture(DEC.phoneDial());const q=new Mesh();q.quad([x-.23,1.032,z+.16],[x+.23,1.032,z+.16],[x+.23,1.032,z-.16],[x-.23,1.032,z-.16],[0,1,0]);q.upload();L.decals.push({m:q,tex:d,visible:true,emis:.02});
-}
 function addDoor(L,x,z,{locked=false,open=false}={}){const m=new Mesh();m.box(0,0,-.05,1,H-.18,.05,T.door);m.upload();const f=new Mesh();f.box(x,H-.18,z+.42,x+1,H,z+.58,T.desk);f.upload();
  const d={x,z,locked,open,a:open?1.65:0,m,f};L.doors[x+','+z]=d;
  d.it=addInter(L,x+.5,z+.5,1,()=>d.locked?'잠긴 문':'문 열기',()=>{if(d.locked){Snd.bad();say(d.lockMsg||'잠겨 있다.')}else openDoor(d)},()=>!d.open);return d}
@@ -574,7 +558,6 @@ function orderPuzzle(intro,items,ans,ok,bad){let q=[];
 function addInfirmary(L){const on=n=>()=>!!G.flags.hidDone&&!G.flags['bolt'+n];
  prop(L,18.7,12.3,19.6,13.9,.4,T.bed);
  prop(L,14.1,12.3,14.7,13.5,1.0,T.desk);
- telephone(L,14.4,13.0);
  prop(L,16.0,14.35,18.0,14.9,.6,T.desk);
  prop(L,17.2,14.45,17.55,14.8,.75,T.black,{y0:.6,solid:false});
  sprite(L,TX.page,16.6,14.6,.28,.28,{y:.61,emis:.55});
