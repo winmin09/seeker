@@ -140,7 +140,7 @@ beat(v){this.tone(62,.13,{vol:v,to:40,rev:false});this.tone(55,.15,{vol:v*.7,to:
 ring(){for(let r=0;r<2;r++)for(let i=0;i<14;i++){this.tone(i%2?1180:1480,.05,{type:'square',vol:.05,at:r*.95+i*.045})}},
 sting(){[196,207,415,440,830].forEach(f=>this.tone(f,1.6,{type:'sawtooth',vol:.07,to:f*.94,att:.01}));this.noise(.5,{f:3000,vol:.2})},
 scream(){if(!this.c)return;[610,645,910,1270,1713].forEach((f,i)=>this.tone(f,1.35,{type:i%2?'square':'sawtooth',vol:.17,to:f*rnd(.55,1.5),vib:f*.12,vibf:rnd(28,55),att:.01}));this.noise(1.3,{f:2100,to:900,q:.8,vol:.75,att:.008});this.tone(95,1.2,{type:'sawtooth',vol:.5,to:38})},
-say(text,rate=.7,pitch=1.6){try{const s=window.speechSynthesis;if(!s)return;const vs=s.getVoices();if(vs.length&&!vs.some(v=>v.lang.replace('_','-').toLowerCase().startsWith('ko')))return;s.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=rate;u.pitch=pitch;u.volume=.8;const ko=vs.find(v=>v.lang.replace('_','-').toLowerCase().startsWith('ko'));if(ko)u.voice=ko;setTimeout(()=>{try{s.resume();s.speak(u)}catch(e){}},80)}catch(e){}},
+say(text,rate=.7,pitch=1.6){try{const s=window.speechSynthesis;if(!s)return;const vs=s.getVoices();s.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=rate;u.pitch=pitch;u.volume=.8;const ko=vs.find(v=>v.lang.replace('_','-').toLowerCase().startsWith('ko'));if(ko)u.voice=ko;s.resume();s.speak(u)}catch(e){}},
 hush(){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 };
 /* 음성 목록 미리 불러오기 (첫 대사부터 나오게) */
