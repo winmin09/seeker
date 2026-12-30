@@ -471,10 +471,10 @@ function resetHide(){$('hint').hidden=true;G.flags.hiding=0;G.flags.inWard=0;G.f
 function enterHide(w){$('hint').hidden=true;clearSched();big('',0);say('',0);Snd.hush();G.flags.inWard=1;Snd.slam();const back={x:w.front[0]+w.fx*.4,z:w.z};
  P.x=w.front[0]-w.fx*.12;P.z=w.z;P.yaw=w.fx>0?Math.PI/2:-Math.PI/2;P.pitch=-.03;G.hide={w,back,yaw:P.yaw,t:0,i:-1,pt:0,sus:0,stepT:0};w.col.off=true;$('slit').style.display='block';objective('들키지 마라');
  /* [seconds, danger, message] */
- const seq=[[4,0,'…숨죽이고 기다리자. 가까이 오면 숨을 참아야 해.'],[3.8,1,'가까이 왔다. 숨을 참아!'],[3.2,0,'발소리가 멀어진다. 지금 숨 쉬어.'],[4.4,1,'다시 온다. 참아!'],[3.4,0,'…문 닫히는 소리. 숨 쉬어.'],[2.6,0,'…조용하다. 갔나?'],[4.2,2,'참 아'],[3,0,'']];
+ const seq=[[4,0,'…숨죽이고 기다리자. 가까이 오면 숨을 참아야 해.'],[3.8,1,'가까이 왔다. 숨을 참아!'],[3.2,0,'발소리가 멀어진다. 지금 숨 쉬어.'],[4.4,1,'다시 온다. 참아!'],[3.4,0,'…문 닫히는 소리. 숨 쉬어.'],[2.6,0,'…조용하다. 갔나?'],[2.8,2,'참 아'],[3,0,'']];
  startMini({btn:TOUCH?'숨참기 (꾹 누르기)':'숨참기 (스페이스바)',v:1,update(m,dt){const h=G.hide;if(!h)return;const hold=keys.Space||touch.hold;
    if(h.i<0||(h.pt+=dt)>seq[h.i][0]){h.i++;h.pt=0;h.sus=0;if(h.i>=seq.length){finishHide();return}
-     if(h.i===2||h.i===4){Snd.creak(.4)}if(h.i===5){G.F1.ghost.visible=false}if(h.i===6){Snd.sting();$('peek').src=IMG.grin.src;$('peek').style.display='block';FX.shake=.35;Snd.say('여기 있어?',.55,1.5)}if(h.i===7){$('peek').style.display='none';say('"…여기도 없네."',2.8);Snd.say('여기도 없네',.65,1.6)}}
+     if(h.i===2||h.i===4){Snd.creak(.4)}if(h.i===5){G.F1.ghost.visible=false}if(h.i===6){Snd.sting();$('peek').src=IMG.grin.src;$('peek').style.display='block';FX.shake=.35;Snd.say('여기 있어?',.75,1.5)}if(h.i===7){$('peek').style.display='none';say('"…여기도 없네."',2.8);Snd.say('여기도 없네',.65,1.6)}}
    const[dur,dg,msg]=seq[h.i];m.msgEl.textContent=msg;
    m.v=clamp(m.v+(hold?-dt/6.2:dt*.5),0,1);m.barEl.style.width=m.v*100+'%';m.barEl.style.background=m.v<.3?'#a5120e':'#cfc8ba';
    if(m.v<=0){Snd.gasp();resetHide();die('숨이 터졌다. 멀어졌을 때 미리 숨을 쉬어 둬야 한다.');return}
